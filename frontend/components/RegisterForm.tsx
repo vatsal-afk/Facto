@@ -5,7 +5,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 export default function RegisterForm() {
-  const [role, setRole] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -15,7 +14,7 @@ export default function RegisterForm() {
   const handleSubmit = async (e:any) => {
     e.preventDefault();
     
-    if (!role || !email || !password) {
+    if (!email || !password) {
       setError("All fields are necessary.");
       return;
     }
@@ -42,7 +41,6 @@ export default function RegisterForm() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          role,
           email,
           password,
         }),
@@ -80,33 +78,6 @@ export default function RegisterForm() {
             placeholder="Password"
             className="px-4 py-2 border rounded-lg"
           />
-          <div className="flex gap-4 items-center">
-            <p>ROLE:</p>
-            <div className="flex items-center">
-              <input
-                type="radio"
-                id="user"
-                name="role"
-                value="user"
-                checked={role === "user"}
-                onChange={(e) => setRole(e.target.value)}
-                className="mr-2"
-              />
-              <label htmlFor="user">User</label>
-            </div>
-            <div className="flex items-center">
-              <input
-                type="radio"
-                id="admin"
-                name="role"
-                value="admin"
-                checked={role === "admin"}
-                onChange={(e) => setRole(e.target.value)}
-                className="mr-2"
-              />
-              <label htmlFor="admin">Admin</label>
-            </div>
-          </div>
           <button className="bg-green-600 text-white font-bold cursor-pointer px-6 py-2 rounded-lg hover:bg-green-700">
             Register
           </button>

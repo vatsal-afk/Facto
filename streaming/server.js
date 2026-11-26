@@ -1,6 +1,6 @@
 const express = require("express");
 const cors = require("cors");
-const { exec } = require("child_process");
+const { execFile } = require("child_process");
 const path = require("path");
 const fs = require("fs");
 
@@ -23,6 +23,12 @@ app.post("/transcribe", (req, res) => {
     return res.status(400).json({ error: "No video URL provided" });
   }
 
+  // Only accept well-formed http(s) YouTube URLs. Anything else is rejected
+  // before it gets near a child process.
+  if (!isAllowedVideoUrl(video_url)) {
+    return res.status(400).json({ error: "Only http(s) YouTube URLs are allowed" });
+  }
+
   // Ensure the segment directory exists
   if (!fs.existsSync(audioDir)) {
     fs.mkdirSync(audioDir);
@@ -30,8 +36,13 @@ app.post("/transcribe", (req, res) => {
 
   // Execute bash script to download and process audio
   console.log("bash script started");
-  const command = `bash process_audio.sh "${video_url}" "${audioDir}"`;
-  const segmentProcess = exec(command);
+  // execFile passes arguments as an array, so no shell parses the URL and
+  // characters like ", $(), ; or | cannot start new commands.
+  const segmentProcess = execFile("bash", [
+    path.join(__dirname, "process_audio.sh"),
+    video_url,
+    audioDir,
+  ]);
 
   segmentProcess.on("error", (err) => {
     console.error(`[Error]: Bash script error: ${err.message}`);
@@ -50,14 +61,40 @@ app.post("/transcribe", (req, res) => {
   });
 });
 
+const ALLOWED_VIDEO_HOSTS = new Set([
+  "youtube.com",
+  "www.youtube.com",
+  "m.youtube.com",
+  "youtu.be",
+]);
+
+function isAllowedVideoUrl(value) {
+  if (typeof value !== "string" || value.length > 2048) return false;
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    return false;
+  }
+  return (
+    (url.protocol === "https:" || url.protocol === "http:") &&
+    ALLOWED_VIDEO_HOSTS.has(url.hostname.toLowerCase())
+  );
+}
+
 // Transcription function to process the entire audio file
 async function transcribeAudio(audioFilePath, res) {
   const outputFilePath = path.join(__dirname, "transcription", "transcription.txt");
 
   // Whisper command to transcribe the audio file
-  const whisperCommand = `whisper "${audioFilePath}" --model base --output_format txt --output_dir "${__dirname}/transcription"`;
+  const whisperArgs = [
+    audioFilePath,
+    "--model", "base",
+    "--output_format", "txt",
+    "--output_dir", path.join(__dirname, "transcription"),
+  ];
 
-  exec(whisperCommand, (error, stdout, stderr) => {
+  execFile("whisper", whisperArgs, (error, stdout, stderr) => {
     if (error) {
       console.error(`[Error]: Whisper command failed: ${stderr}`);
       return res.status(500).json({ error: "Transcription failed" });

@@ -53,8 +53,7 @@ npm run dev
        
 ## Configuration
 
-To configure the project, create a `.env` file in the root directory with
-(feel free to mail the developers for the environment variables)
+To configure the project, copy `.env.example` to `.env` (and `frontend/.env.example` to `frontend/.env.local`) and fill in your own keys. Never commit real keys.
 
 ```
 GUARDIAN_API_KEY = ""
@@ -68,7 +67,7 @@ NEXT_PUBLIC_DEPLOYED_CONTRACT_ADDRESS = ""
 NEXT_PUBLIC_GOOGLE_API_KEY = ""
 NEXT_PUBLIC_NEWS_API_KEY = ""
 MONGODB_URI = ""
-NEXTAUTH_SECRET="REDACTED_NEXTAUTH_SECRET"
+NEXTAUTH_SECRET="" # generate with: openssl rand -base64 32
 NEXTAUTH_URL="http://localhost:3000"
 NEXT_PUBLIC_GOOGLE_CUSTOM_SEARCH_ENGINE_ID=""
 ```
@@ -93,7 +92,7 @@ To improve the reliability and credibility of the platform, users can become ver
 ### Steps to Become Verified 🔑
 
 1. **Sign Up** 📝:  
-   Visit the **Auth Page** and sign up as a general user.
+   Visit the **Auth Page** and sign up. Every new account is created with the `user` role; the server ignores any role sent by the client.
 
 2. **Submit Credentials** 📄:  
    Provide documentation that confirms your professional background or contributions to specific news topics.
@@ -102,7 +101,7 @@ To improve the reliability and credibility of the platform, users can become ver
    The verification team will assess your submission and confirm your status within a few days.
 
 4. **Voting Access** 🗳️:  
-   After verification, you'll gain the ability to vote on news accuracy and contribute to the model’s evaluation.
+   After verification, an admin promotes the account in the database (for example `db.users.updateOne({ email }, { $set: { role: "admin" } })`). After that, you'll gain the ability to vote on news accuracy and contribute to the model’s evaluation.
 
 ---
 

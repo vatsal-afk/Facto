@@ -38,7 +38,7 @@ interface LiveNewsProps {
 const LiveNews: React.FC<LiveNewsProps> = ({ setLiveNewsStreams }) => {
   useEffect(() => {
     const fetchLiveNews = async () => {
-      const YouTube_API_Key = "REDACTED_YOUTUBE_API_KEY"
+      const YouTube_API_Key = process.env.NEXT_PUBLIC_YOUTUBE_API_KEY
       if (!YouTube_API_Key) {
         console.error("YouTube API key is not configured")
         return
